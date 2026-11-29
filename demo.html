@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giorgito — demo</title>
+<style>
+  body { margin: 0; min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #0b2a3a, #134e5e); color: #eaf6f8; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 14px 24px; background: rgba(0,0,0,.25); }
+  header a { color: #eaf6f8; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 5px 16px; text-decoration: none; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 20px 160px; }
+  h1 { margin: 8px 0 4px; } h2 { font-size: .95rem; color: #8fe6d9; margin: 22px 0 8px; text-transform: uppercase; letter-spacing: .05em; }
+  .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .botones button, .botones a { font: 600 .85rem inherit; cursor: pointer; color: #04201f; background: #8fe6d9; border: 0; border-radius: 999px; padding: 7px 14px; text-decoration: none; }
+  .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 12px 16px; }
+  .card h3 { margin: 4px 0; font-size: 1rem; } .card p { margin: 0 0 8px; font-size: .8rem; color: #b6d6dc; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; } .row a { font-size: .8rem; color: #fde68a; }
+  li { margin: 4px 0; font-size: .9rem; }
+  #aviso { position: fixed; left: 50%; top: 70px; transform: translateX(-50%); background: #fff; color: #0b2a3a; font-weight: 600; padding: 10px 18px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.4); z-index: 4000; display: none; }
+</style>
+</head>
+<body>
+<header><b>Giorgito — demo sin servidor</b><a href="demo.html?x=CerrarSesion">Salir</a></header>
+<main>
+  <h1>Conoce a Giorgito</h1>
+  <p>Todo aquí es de mentira: no hay base de datos ni se envía nada. Haz clic en él (abajo a la derecha).</p>
+
+  <h2>Prueba directamente</h2>
+  <ul>
+    <li>Mueve el mouse y te sigue con los ojos. Pásale el mouse de un lado a otro, rápido.</li>
+    <li>Arrástralo, o lánzalo soltándolo en movimiento. En la esquina de abajo a la derecha vuelve a su lugar.</li>
+    <li>Haz 6 clics seguidos sobre él.</li>
+    <li>En su chat: 👓 lentes, 😌 modo tranquilo, 🎮 comida, pesas y juegos.</li>
+    <li>Presiona <b>Salir</b> arriba.</li>
+  </ul>
+
+  <h2>Cosas que en el sistema pasan solas</h2>
+  <div class="botones">
+    <button type="button" id="bGuardar">Guardar una factura (a la 5ª, racha)</button>
+    <button type="button" id="bError">Un guardado que falla</button>
+    <button type="button" id="bAburre">Pasa 1 minuto*</button>
+    <button type="button" id="bDuerme">Pasan 5 minutos*</button>
+    <button type="button" id="bGrado">Completar un grupo (graduación)</button>
+    <button type="button" id="bReset">Borrar lo guardado y recargar</button>
+  </div>
+  <p style="font-size:.78rem;color:#b6d6dc">* Con el chat cerrado y sin mover el mouse después de apretar.</p>
+
+  <h2>Otras fechas</h2>
+  <div class="botones">
+    <a href="demo.html?vergarin_fecha=2026-12-24T13:00">Navidad</a>
+    <a href="demo.html?vergarin_fecha=2026-09-18T10:00">Septiembre</a>
+    <a href="demo.html?vergarin_fecha=2026-11-27T08:30">Viernes temprano</a>
+    <a href="demo.html">Hoy</a>
+  </div>
+
+  <h2>Pantalla principal de ejemplo (tiene guía)</h2>
+  <div class="tarjetas">
+    <div class="card"><h3>Flujo de Partes</h3><p>De la recepción a la nota de crédito.</p><div class="row"><a class="selector-card-link" href="public/index.php/ParteEntradaController/crear_parte_entrada">Parte</a><a class="selector-card-link" href="public/index.php/FacturaCompraController/crear_factura_compra">Factura</a><a class="selector-card-link" href="public/index.php/Solicitud_NC_Controler/crear_solicitud_nota_credito">Solicitud NC</a><a class="selector-card-link" href="public/index.php/NotaCreditoController/crear_factura_compra">Nota de crédito</a></div></div>
+    <div class="card"><h3>Pulso de Sala</h3><p>Pendientes y montos por sala.</p><div class="row"><a class="selector-card-link" href="public/index.php/dashboard">Abrir</a></div></div>
+    <div class="card"><h3>Abastecimiento</h3><p>Lo que llega a las salas.</p><div class="row"><a class="selector-card-link" href="public/index.php/trazabilidad">Abrir</a></div></div>
+    <div class="card"><h3>Mantenedor de Productos</h3><p>Productos, mínimos y precios.</p><div class="row"><a class="selector-card-link" href="public/index.php/mantenedor_productos">Abrir</a></div></div>
+  </div>
+</main>
+<div id="aviso"></div>
+
+<script>
+// ───── Solo para la demo: reemplaza al servidor ─────
+var salto = 0, ahoraReal = Date.now;
+Date.now = function () { return ahoraReal() + salto; };
+window.fetch = function () {
+  return Promise.resolve({ ok: true, json: function () { return Promise.resolve({ ok: true, quien: 'demo', nombre: 'Jefe', destinos: [{"id":"selector","titulo":"Selector de módulos","ruta":"","claves":["inicio","selector","modulos","cambiar modulo","menu principal"],"ayuda":"Es la pantalla principal, donde eliges el módulo."},{"id":"pulso_sala","titulo":"Pulso de Sala","ruta":"dashboard","claves":["pulso sala","dashboard sala","pendientes sala","proveedores","montos"],"ayuda":"Dashboard por sala: pendientes, montos y proveedores."},{"id":"pulso_bodega","titulo":"Pulso de Bodega","ruta":"bodega","claves":["pulso bodega","bodega","faltante","sobrante","facturar compra durban"],"ayuda":"Faltantes y sobrantes del abastecimiento Durban, y su facturación."},{"id":"abastecimiento","titulo":"Abastecimiento Durban","ruta":"trazabilidad","claves":["abastecimiento","auditar","auditoria","orden de compra durban","factura durban"],"ayuda":"Facturas de Durban hacia las salas: auditar, generar OC y factura de abastecimiento."},{"id":"traza_docs","titulo":"Trazabilidad de Documentos","ruta":"trazabilidad-docs","claves":["trazabilidad documentos","cadena documento","rastrear documento","seguir documento"],"ayuda":"La cadena OC → Parte → Factura de un documento."},{"id":"flujo_partes","titulo":"Flujo de Partes","ruta":"flujo-partes","claves":["flujo partes","menu partes","partes de entrada"],"ayuda":"El menú de partes, facturas, solicitudes y notas de crédito."},{"id":"parte_crear","titulo":"Crear parte de entrada","ruta":"ParteEntradaController/crear_parte_entrada","claves":["crear parte","nuevo parte","ingresar parte","hacer parte","recepcionar mercaderia"],"ayuda":"Para ingresar un parte de entrada, con o sin orden de compra."},{"id":"oc_sin_parte","titulo":"OC sin parte","ruta":"ParteEntradaController/index","claves":["oc sin parte","orden de compra pendiente","ordenes sin parte"],"ayuda":"Órdenes de compra que todavía no tienen parte de entrada, por sala."},{"id":"parte_reporte","titulo":"Reporte de partes","ruta":"ParteEntradaController/reporte","claves":["reporte partes","buscar parte","ver parte","imprimir parte"],"ayuda":"Busca partes de entrada y revisa su detalle."},{"id":"fc_crear","titulo":"Crear factura de compra","ruta":"FacturaCompraController/crear_factura_compra","claves":["crear factura","nueva factura","ingresar factura","factura de compra"],"ayuda":"Para ingresar una factura de compra."},{"id":"partes_sin_fc","titulo":"Partes sin factura","ruta":"FacturaCompraController/index","claves":["partes sin factura","parte pendiente factura","falta factura"],"ayuda":"Partes de entrada que aún no tienen factura, por sala."},{"id":"fc_reporte","titulo":"Reporte de facturas","ruta":"FacturaCompraController/reporte_factura","claves":["reporte factura","buscar factura","ver factura","imprimir factura"],"ayuda":"Busca facturas de compra y revisa su detalle."},{"id":"snc_crear","titulo":"Crear solicitud de nota de crédito","ruta":"Solicitud_NC_Controler/crear_solicitud_nota_credito","claves":["crear solicitud","crear snc","nueva snc","solicitud nota de credito","pedir nota de credito"],"ayuda":"Para pedir una nota de crédito sobre una factura."},{"id":"fc_sin_snc","titulo":"Facturas sin SNC","ruta":"Solicitud_NC_Controler/index","claves":["facturas sin snc","factura sin solicitud"],"ayuda":"Facturas que no tienen solicitud de nota de crédito."},{"id":"snc_reporte","titulo":"Reporte de SNC","ruta":"Solicitud_NC_Controler/reporte","claves":["reporte snc","buscar snc","ver snc","reporte solicitud"],"ayuda":"Busca solicitudes de nota de crédito."},{"id":"nc_crear","titulo":"Crear nota de crédito","ruta":"NotaCreditoController/crear_factura_compra","claves":["crear nota de credito","crear nc","nueva nc","ingresar nc"],"ayuda":"Para ingresar una nota de crédito."},{"id":"snc_sin_nc","titulo":"Solicitudes sin NC","ruta":"NotaCreditoController/index","claves":["solicitudes sin nc","snc sin nc","snc pendiente"],"ayuda":"Solicitudes que todavía esperan su nota de crédito, por sala."},{"id":"nc_reporte","titulo":"Reporte de NC","ruta":"NotaCreditoController/reporte_factura","claves":["reporte nc","reporte nota de credito","buscar nc","ver nota de credito"],"ayuda":"Busca notas de crédito."},{"id":"sobres_envio","titulo":"Sobres de envío","ruta":"SobresController/vistaNotificaciones","claves":["sobres envio","sobre factura","enviar sobre","recibir sobre"],"ayuda":"Envío y recepción de facturas y notas por sala."},{"id":"sobres_docs","titulo":"Sobre de documentos","ruta":"SobresDocumentosController","claves":["sobre documentos","documentos varios","enviar documento"],"ayuda":"Documentos varios agrupados en sobres por sala."},{"id":"sobres_docs_recepcion","titulo":"Recepción de sobre de documentos","ruta":"SobresDocumentosController/recepcion","claves":["recibir documentos","recepcion documentos","recibir sobre documentos","documento suelto"],"ayuda":"Recepción central de los sobres de documentos."},{"id":"mant_productos","titulo":"Mantenedor de productos","ruta":"mantenedor-productos","claves":["mantenedor productos","producto","precio","codigo de barra","imagen producto","minimo maximo"],"ayuda":"El maestro de artículos."},{"id":"consistencia","titulo":"Test de consistencia","ruta":"test-consistencia","claves":["test consistencia","saldo teorico","stock descuadrado","inventario no calza"],"ayuda":"Compara el saldo real con el teórico por sala."},{"id":"ajuste","titulo":"Ajustes de inventario","ruta":"ajuste","claves":["ajuste inventario","ajustar stock","sumar stock","restar stock"],"ayuda":"Suma o resta stock por sala."},{"id":"config_docs","titulo":"Configuración de documentos","ruta":"mantenedor-config-docs","claves":["configuracion documentos","tipos de documento"],"ayuda":"Tipos de documento por sala."}] }); } });
+};
+</script>
+<script src="public/js/jquery-3.4.1.min.js"></script>
+<script>
+jQuery.ajaxTransport('+*', function (o) {
+  return { send: function (h, listo) { setTimeout(function () { listo(200, 'OK', { text: JSON.stringify({ success: !/falla/.test(o.url) }) }, 'content-type: application/json'); }, 300); }, abort: function () {} };
+});
+</script>
+<script src="public/js/Vergarin.js"></script>
+<script src="public/js/VergarinFiesta.js"></script>
+<script>
+(function () {
+  var reloj;
+  function aviso(t) { var a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; clearTimeout(reloj); reloj = setTimeout(function () { a.style.display = 'none'; }, 3000); }
+  // los enlaces a pantallas del sistema no existen en la demo
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="index.php/"]');
+    if (a) { e.preventDefault(); aviso('En el sistema real esto abre la pantalla.'); }
+  }, true);
+  function al(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+  al('bGuardar', function () { jQuery.post('demo/FacturaCompraController/guardar_factura'); });
+  al('bError', function () { jQuery.post('demo/guardar_falla'); });
+  al('bAburre', function () { salto += 61000; });
+  al('bDuerme', function () { salto += 301000; });
+  al('bGrado', function () {
+    if (!window.VergarinConoce) return;
+    try {
+      localStorage.removeItem('vergarin.medallas.demo');
+      localStorage.setItem('vergarin.hecho.demo', JSON.stringify({ 'g:abastecimiento': 1, 'p:trazabilidad': 1 }));
+    } catch (e) {}
+    window.VergarinConoce.premiar([{ id: 'abastecimiento', ruta: 'trazabilidad' }]);
+  });
+  al('bReset', function () { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} location.href = 'demo.html'; });
+})();
+</script>
+</body>
+</html>
